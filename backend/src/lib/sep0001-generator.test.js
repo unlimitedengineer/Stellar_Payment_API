@@ -81,6 +81,48 @@ describe("generateStellarToml", () => {
   it("throws error when merchant is undefined", () => {
     expect(() => generateStellarToml(undefined)).toThrow("Merchant configuration required");
   });
+
+  it("includes FEDERATION_SERVER when env var is set", () => {
+    process.env.FEDERATION_SERVER_URL = "https://federation.example.com";
+    const merchant = {
+      business_name: "Test Merchant",
+      email: "merchant@example.com",
+      recipient: "GBUQWP3BOUZX34ULNQG23RQ6F4YUSXHTQSXUSMIQSTBE2BRUY4DQAT2B",
+      branding_config: {},
+    };
+
+    const toml = generateStellarToml(merchant);
+
+    expect(toml).toContain('FEDERATION_SERVER = "https://federation.example.com"');
+    delete process.env.FEDERATION_SERVER_URL;
+  });
+
+  it("includes SIGNING_KEY when env var is set", () => {
+    process.env.SIGNING_KEY = "GBDHT4FXPLJ3LUQDVQH7OLQCBWDAPINIKXPQJY6WFBXIIBFWBFQFB2M";
+    const merchant = {
+      business_name: "Test Merchant",
+      email: "merchant@example.com",
+      recipient: "GBUQWP3BOUZX34ULNQG23RQ6F4YUSXHTQSXUSMIQSTBE2BRUY4DQAT2B",
+      branding_config: {},
+    };
+
+    const toml = generateStellarToml(merchant);
+
+    expect(toml).toContain('SIGNING_KEY = "GBDHT4FXPLJ3LUQDVQH7OLQCBWDAPINIKXPQJY6WFBXIIBFWBFQFB2M"');
+    delete process.env.SIGNING_KEY;
+  });
+
+  it("omits ACCOUNTS section when merchant has no recipient", () => {
+    const merchant = {
+      business_name: "Test Merchant",
+      email: "merchant@example.com",
+      branding_config: {},
+    };
+
+    const toml = generateStellarToml(merchant);
+
+    expect(toml).not.toContain("ACCOUNTS");
+  });
 });
 
 describe("validateStellarToml", () => {
